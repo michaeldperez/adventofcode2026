@@ -7,6 +7,16 @@ fn compareEntries(_: void, a: Entry, b: Entry) std.math.Order {
 }
 
 pub fn main(init: std.process.Init) !void {
+    var args = try init.minimal.args.iterateAllocator(init.gpa);
+    defer args.deinit();
+
+    _ = args.skip();
+
+    const filename = args.next() orelse {
+        std.log.warn("A filename argument is required.", .{});
+        std.process.exit(1);
+    };
+
     var gpa = std.heap.DebugAllocator(.{}){};
     defer _ = gpa.deinit();
     const allocator = gpa.allocator();
@@ -17,7 +27,7 @@ pub fn main(init: std.process.Init) !void {
     defer dequeue.deinit(allocator);
 
     const io = init.io;
-    const file = try std.Io.Dir.cwd().openFile(io, "input.txt", .{});
+    const file = try std.Io.Dir.cwd().openFile(io, filename, .{});
     defer file.close(io);
 
     var buf: [4096]u8 = undefined;
