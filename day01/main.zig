@@ -54,12 +54,21 @@ pub fn main(init: std.process.Init) !void {
         });
     }
 
-    var product: usize = 1;
+    var max_product: usize = 1;
+    var min_product: usize = 1;
 
     for (0..3) |_| {
         if (dequeue.popMax()) |max_entry| {
-            product *= max_entry.num;
+            max_product *= max_entry.num;
         }
     }
-    std.debug.print("Product of top 3: {d}\n", .{product});
+    std.debug.print("Product of 3 most common: {d}\n", .{max_product});
+
+    for (0..3) |_| {
+        if (dequeue.popMin()) |min_entry| {
+            min_product *= min_entry.num;
+        }
+    }
+
+    std.debug.print("Product of 3 least common: {d}\n", .{min_product});
 }
