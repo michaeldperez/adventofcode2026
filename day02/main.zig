@@ -27,6 +27,8 @@ pub fn main(init: std.process.Init) !void {
 
     std.debug.print("Line: {s}\n", .{line});
 
+    // Part 1
+
     var distance: usize = 0;
     var idx: usize = 1;
     for (line) |ch| {
@@ -37,5 +39,42 @@ pub fn main(init: std.process.Init) !void {
         idx = (idx + 1) % 6;
         distance += 1;
     }
-    std.debug.print("Distance traveled: {d}\n", .{distance});
+    std.debug.print("Distance traveled (part 1): {d}\n", .{distance});
+
+    // Part 2
+
+    var pos: usize = 0;
+    distance = 0;
+
+    var freqs = std.AutoHashMap(u8, u64).init(arena);
+    defer freqs.deinit();
+
+    for (line) |ch| {
+        const entry = try freqs.getOrPut(ch);
+        if (!entry.found_existing) {
+            entry.value_ptr.* = 0;
+        }
+        entry.value_ptr.* += 1;
+    }
+
+    for (line) |_| {
+        var wp: u8 = roygbv.len;
+        while (wp > 0) {
+            const next: usize = (pos + wp) % roygbv.len;
+            if (freqs.get(roygbv[next])) |count| {
+                if (count > 0) {
+                    distance += wp;
+                    if (freqs.getPtr(roygbv[next])) |value_ptr| {
+                        value_ptr.* -= 1;
+                    }
+                    pos = next;
+                    break;
+                }
+            }
+
+            wp -= 1;
+        }
+    }
+
+    std.debug.print("Distance traveled (part 2): {d}\n", .{distance});
 }
