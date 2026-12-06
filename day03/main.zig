@@ -30,6 +30,12 @@ pub fn main(init: std.process.Init) !void {
     }
 
     const grid: [][]u8 = matrix.items;
+    const height = grid.len;
+    const width = grid[0].len;
+
+    var squares: usize = 0;
+
+    std.debug.print("Height: {d} Width: {d}\n", .{ height, width });
 
     for (grid) |row| {
         for (row) |col| {
@@ -37,4 +43,21 @@ pub fn main(init: std.process.Init) !void {
         }
         std.debug.print("\n", .{});
     }
+
+    for (0..height) |r| {
+        for (0..width) |c| {
+            if (grid[r][c] == '#') {
+                const min = @min(height - r - 1, width - c - 1);
+                if (min == 0) {
+                    continue;
+                }
+                for (1..min + 1) |x| {
+                    if (grid[r + x][c] == '#' and grid[r][c + x] == '#' and grid[r + x][c + x] == '#') {
+                        squares += 1;
+                    }
+                }
+            }
+        }
+    }
+    std.debug.print("There are {d} squares in the grid.\n", .{squares});
 }
