@@ -35,15 +35,6 @@ pub fn main(init: std.process.Init) !void {
 
     var squares: usize = 0;
 
-    std.debug.print("Height: {d} Width: {d}\n", .{ height, width });
-
-    for (grid) |row| {
-        for (row) |col| {
-            std.debug.print("{c}", .{col});
-        }
-        std.debug.print("\n", .{});
-    }
-
     for (0..height) |r| {
         for (0..width) |c| {
             if (grid[r][c] == '#') {
@@ -56,8 +47,30 @@ pub fn main(init: std.process.Init) !void {
                         squares += 1;
                     }
                 }
+
+                for (r + 1..height) |x| {
+                    for (c + 1..width) |y| {
+                        if (grid[x][y] == '#') {
+                            const dx = @abs(x - r);
+                            const dy = @abs(y - c);
+                            _, const c_overflow = @subWithOverflow(c, dx);
+                            _, const y_overflow = @subWithOverflow(y, dx);
+                            if (c_overflow != 0 or y_overflow != 0) {
+                                continue;
+                            }
+                            const brx = r + dy;
+                            const bry = c - dx;
+                            const blx = x + dy;
+                            const bly = y - dx;
+                            if (brx < height and bry < width and blx < height and bly < width and grid[brx][bry] == '#' and grid[blx][bly] == '#') {
+                                squares += 1;
+                            }
+                        }
+                    }
+                }
             }
         }
     }
+
     std.debug.print("There are {d} squares in the grid.\n", .{squares});
 }
